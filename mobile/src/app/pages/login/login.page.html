@@ -1,0 +1,44 @@
+<ion-content class="ion-padding login-content">
+  <div class="login-container">
+
+    <div class="logo-section">
+      <ion-icon name="car-sport" class="logo-icon"></ion-icon>
+      <h1>NCK Taxi</h1>
+      <p>Espace Chauffeur</p>
+    </div>
+
+    <div class="form-section">
+      <ion-item lines="full">
+        <ion-label position="floating">Nom d'utilisateur</ion-label>
+        <ion-input
+          type="text"
+          [(ngModel)]="username"
+          placeholder="ex: chauffeur1">
+        </ion-input>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-label position="floating">Mot de passe</ion-label>
+        <ion-input
+          type="password"
+          [(ngModel)]="password"
+          (keyup.enter)="login()">
+        </ion-input>
+      </ion-item>
+
+      <div class="error-msg" *ngIf="errorMsg">
+        {{ errorMsg }}
+      </div>
+
+      <ion-button
+        expand="block"
+        class="login-btn"
+        (click)="login()"
+        [disabled]="loading">
+        <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+        <span *ngIf="!loading">Se connecter</span>
+      </ion-button>
+    </div>
+
+  </div>
+</ion-content>

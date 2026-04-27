@@ -1,0 +1,7 @@
+{
+  "name": "nck-taxi-driver",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

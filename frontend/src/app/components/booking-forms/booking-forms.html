@@ -1,0 +1,285 @@
+<section id="booking" class="section">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="eyebrow">
+        <div class="eyebrow-line"></div>
+        <span>Réservation & Devis</span>
+        <div class="eyebrow-line"></div>
+      </div>
+      <h2>Faites votre <em>demande</em></h2>
+      <p class="subtitle">Course simple, événement ou solution entreprise — nous vous répondons rapidement.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button
+        class="tab"
+        [class.active]="activeForm() === t.key"
+        *ngFor="let t of tabs"
+        (click)="activeForm.set(t.key); success.set(false); error.set('')">
+        <span class="tab-icon">{{ t.icon }}</span>
+        {{ t.label }}
+      </button>
+    </div>
+
+    <!-- Success -->
+    <div class="success-box" *ngIf="success()">
+      <div class="success-icon">✅</div>
+      <h3>Demande envoyée !</h3>
+      <p *ngIf="activeForm() === 'booking'">Votre réservation a été reçue. Nous vous contactons sous peu.</p>
+      <p *ngIf="activeForm() === 'event'">Votre demande de devis événement a été reçue. Notre équipe vous rappelle dans les 24h.</p>
+      <p *ngIf="activeForm() === 'b2b'">Votre demande entreprise a été reçue. Un conseiller vous contacte rapidement.</p>
+      <button class="btn-new" (click)="success.set(false)">Nouvelle demande</button>
+    </div>
+
+    <!-- Forms -->
+    <div class="form-card" *ngIf="!success()">
+
+      <!-- ── COURSE SIMPLE ── -->
+      <div *ngIf="activeForm() === 'booking'">
+        <div class="form-section-title">👤 Informations client</div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Nom *</label>
+            <input type="text" [(ngModel)]="booking.lastName" placeholder="Ben Ali" />
+          </div>
+          <div class="field">
+            <label>Prénom *</label>
+            <input type="text" [(ngModel)]="booking.firstName" placeholder="Ahmed" />
+          </div>
+          <div class="field">
+            <label>Téléphone *</label>
+            <input type="tel" [(ngModel)]="booking.phone" placeholder="+216 XX XXX XXX" />
+          </div>
+          <div class="field">
+            <label>Email <span class="optional">(optionnel)</span></label>
+            <input type="email" [(ngModel)]="booking.email" placeholder="email@exemple.com" />
+          </div>
+        </div>
+
+        <div class="form-section-title">🚕 Détails course</div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Adresse de départ *</label>
+            <input type="text" [(ngModel)]="booking.pickupAddress" placeholder="Avenue Bourguiba, Tunis" />
+          </div>
+          <div class="field">
+            <label>Adresse d'arrivée *</label>
+            <input type="text" [(ngModel)]="booking.dropoffAddress" placeholder="Aéroport Tunis Carthage" />
+          </div>
+          <div class="field">
+            <label>Date *</label>
+            <input type="date" [(ngModel)]="booking.bookingDate" />
+          </div>
+          <div class="field">
+            <label>Heure *</label>
+            <input type="time" [(ngModel)]="booking.bookingTime" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Type de trajet *</label>
+          <div class="radio-group">
+            <label class="radio-item" [class.active]="booking.tripType === 'ALLER_SIMPLE'">
+              <input type="radio" [(ngModel)]="booking.tripType" value="ALLER_SIMPLE" />
+              <span>🔁 Aller simple</span>
+            </label>
+            <label class="radio-item" [class.active]="booking.tripType === 'ALLER_RETOUR'">
+              <input type="radio" [(ngModel)]="booking.tripType" value="ALLER_RETOUR" />
+              <span>↔️ Aller / Retour</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Commentaire <span class="optional">(optionnel)</span></label>
+          <textarea [(ngModel)]="booking.comment" placeholder="Informations supplémentaires..." rows="3"></textarea>
+        </div>
+      </div>
+
+      <!-- ── ÉVÉNEMENT ── -->
+      <div *ngIf="activeForm() === 'event'">
+        <div class="form-section-title">👤 Informations client</div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Nom *</label>
+            <input type="text" [(ngModel)]="event.lastName" placeholder="Ben Ali" />
+          </div>
+          <div class="field">
+            <label>Prénom *</label>
+            <input type="text" [(ngModel)]="event.firstName" placeholder="Ahmed" />
+          </div>
+          <div class="field">
+            <label>Téléphone *</label>
+            <input type="tel" [(ngModel)]="event.phone" placeholder="+216 XX XXX XXX" />
+          </div>
+          <div class="field">
+            <label>Email <span class="optional">(optionnel)</span></label>
+            <input type="email" [(ngModel)]="event.email" placeholder="email@exemple.com" />
+          </div>
+        </div>
+
+        <div class="form-section-title">🎉 Détails événement</div>
+        <div class="field">
+          <label>Type d'événement *</label>
+          <div class="radio-group">
+            <label class="radio-item" *ngFor="let e of eventTypes"
+                   [class.active]="event.eventType === e.value">
+              <input type="radio" [(ngModel)]="event.eventType" [value]="e.value" />
+              <span>{{ e.icon }} {{ e.label }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Date de l'événement *</label>
+            <input type="date" [(ngModel)]="event.eventDate" />
+          </div>
+          <div class="field">
+            <label>Heure de début *</label>
+            <input type="time" [(ngModel)]="event.startTime" />
+          </div>
+          <div class="field">
+            <label>Nombre de personnes *</label>
+            <input type="number" [(ngModel)]="event.numberOfPersons" min="1" placeholder="ex: 50" />
+          </div>
+          <div class="field">
+            <label>Nombre de taxis <span class="optional">(optionnel)</span></label>
+            <input type="number" [(ngModel)]="event.numberOfTaxis" min="1" placeholder="ex: 5" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Type de trajet</label>
+          <div class="radio-group">
+            <label class="radio-item" [class.active]="event.tripType === 'ALLER_SIMPLE'">
+              <input type="radio" [(ngModel)]="event.tripType" value="ALLER_SIMPLE" />
+              <span>🔁 Aller simple</span>
+            </label>
+            <label class="radio-item" [class.active]="event.tripType === 'ALLER_RETOUR'">
+              <input type="radio" [(ngModel)]="event.tripType" value="ALLER_RETOUR" />
+              <span>↔️ Aller / Retour</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Commentaire <span class="optional">(optionnel)</span></label>
+          <textarea [(ngModel)]="event.comment" placeholder="Détails supplémentaires sur votre événement..." rows="3"></textarea>
+        </div>
+      </div>
+
+      <!-- ── ENTREPRISE ── -->
+      <div *ngIf="activeForm() === 'b2b'">
+        <div class="form-section-title">🏢 Informations entreprise</div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Nom entreprise *</label>
+            <input type="text" [(ngModel)]="b2b.companyName" placeholder="NCK Services SARL" />
+          </div>
+          <div class="field">
+            <label>Responsable *</label>
+            <input type="text" [(ngModel)]="b2b.contactName" placeholder="M. Ben Ali" />
+          </div>
+          <div class="field">
+            <label>Téléphone *</label>
+            <input type="tel" [(ngModel)]="b2b.phone" placeholder="+216 XX XXX XXX" />
+          </div>
+          <div class="field">
+            <label>Email professionnel *</label>
+            <input type="email" [(ngModel)]="b2b.email" placeholder="contact@entreprise.tn" />
+          </div>
+          <div class="field">
+            <label>Adresse *</label>
+            <input type="text" [(ngModel)]="b2b.address" placeholder="Rue de la République" />
+          </div>
+          <div class="field">
+            <label>Ville *</label>
+            <input type="text" [(ngModel)]="b2b.city" placeholder="Tunis" />
+          </div>
+        </div>
+
+        <div class="form-section-title">🚌 Besoin transport</div>
+        <div class="field">
+          <label>Type de service *</label>
+          <div class="radio-group">
+            <label class="radio-item" *ngFor="let s of serviceTypes"
+                   [class.active]="b2b.serviceType === s.value">
+              <input type="radio" [(ngModel)]="b2b.serviceType" [value]="s.value" />
+              <span>{{ s.icon }} {{ s.label }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section-title">📊 Volume estimé</div>
+        <div class="form-grid-3">
+
+          <div class="field">
+            <label>Courses par jour</label>
+            <div class="select-group">
+              <label class="select-item" *ngFor="let r of dailyRidesOptions"
+                     [class.active]="b2b.dailyRides === r.value">
+                <input type="radio" [(ngModel)]="b2b.dailyRides" [value]="r.value" />
+                {{ r.label }}
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Fréquence</label>
+            <div class="select-group">
+              <label class="select-item" *ngFor="let f of frequencies"
+                     [class.active]="b2b.frequency === f.value">
+                <input type="radio" [(ngModel)]="b2b.frequency" [value]="f.value" />
+                {{ f.label }}
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Horaires</label>
+            <div class="select-group">
+              <label class="select-item" *ngFor="let h of schedules"
+                     [class.active]="b2b.schedule === h.value">
+                <input type="radio" [(ngModel)]="b2b.schedule" [value]="h.value" />
+                {{ h.label }}
+              </label>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="field">
+          <label>Nombre d'utilisateurs</label>
+          <div class="radio-group">
+            <label class="radio-item" *ngFor="let u of usersCountOptions"
+                   [class.active]="b2b.usersCount === u.value">
+              <input type="radio" [(ngModel)]="b2b.usersCount" [value]="u.value" />
+              <span>{{ u.label }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Commentaire <span class="optional">(optionnel)</span></label>
+          <textarea [(ngModel)]="b2b.comment" placeholder="Précisez vos besoins..." rows="3"></textarea>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div class="error-box" *ngIf="error()">{{ error() }}</div>
+
+      <!-- Submit -->
+      <button class="btn-submit" (click)="submit()" [disabled]="loading()">
+        <span *ngIf="loading()" class="spinner"></span>
+        <span *ngIf="!loading() && activeForm() === 'booking'">🚕 Réserver ma course</span>
+        <span *ngIf="!loading() && activeForm() === 'event'">🎉 Demander un devis événement</span>
+        <span *ngIf="!loading() && activeForm() === 'b2b'">🏢 Envoyer ma demande entreprise</span>
+      </button>
+
+    </div>
+  </div>
+</section>

@@ -1,0 +1,171 @@
+<div class="admin-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <span>🚖</span>
+      <span class="sb-title">NCK Admin</span>
+    </div>
+
+    <nav class="sb-nav">
+      <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/admin/rides" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🚖</span>
+        <span>Courses</span>
+      </a>
+      <a routerLink="/admin/map" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🗺️</span>
+        <span>Carte live</span>
+      </a>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar">{{ adminName[0] }}</div>
+        <div>
+          <div class="sb-name">{{ adminName }}</div>
+          <div class="sb-role">Administrateur</div>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()">Déconnexion</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub">Vue d'ensemble en temps réel</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="live-badge">
+          <span class="live-dot"></span>
+          Live
+        </div>
+        <a routerLink="/admin/rides" class="btn-add">
+          + Nouvelle course
+        </a>
+      </div>
+    </div>
+
+    <!-- Stats cards -->
+    <div class="stats-grid" *ngIf="stats">
+      <div class="stat-card">
+        <div class="stat-icon pending-bg">⏳</div>
+        <div class="stat-info">
+          <div class="stat-val">{{ stats.pendingRides }}</div>
+          <div class="stat-lbl">En attente</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon progress-bg">🚖</div>
+        <div class="stat-info">
+          <div class="stat-val">{{ stats.inProgressRides }}</div>
+          <div class="stat-lbl">En cours</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon done-bg">✅</div>
+        <div class="stat-info">
+          <div class="stat-val">{{ stats.doneRides }}</div>
+          <div class="stat-lbl">Terminées</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon driver-bg">👤</div>
+        <div class="stat-info">
+          <div class="stat-val">{{ stats.availableDrivers }}</div>
+          <div class="stat-lbl">Chauffeurs dispo</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon total-bg">📋</div>
+        <div class="stat-info">
+          <div class="stat-val">{{ stats.totalRides }}</div>
+          <div class="stat-lbl">Total courses</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon total-bg">🧑‍✈️</div>
+        <div class="stat-info">
+          <div class="stat-val">{{ stats.totalDrivers }}</div>
+          <div class="stat-lbl">Total chauffeurs</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+
+      <!-- Courses récentes -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Courses récentes</h2>
+          <a routerLink="/admin/rides" class="panel-link">Voir tout →</a>
+        </div>
+
+        <div class="loading-box" *ngIf="loading">Chargement...</div>
+
+        <table class="table" *ngIf="!loading">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Passager</th>
+              <th>Départ</th>
+              <th>Destination</th>
+              <th>Chauffeur</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of rides">
+              <td class="id-cell">#{{ r.id }}</td>
+              <td>{{ r.passengerName }}</td>
+              <td class="addr">{{ r.pickupAddress }}</td>
+              <td class="addr">{{ r.dropoffAddress }}</td>
+              <td>{{ r.driver?.name ?? '—' }}</td>
+              <td>
+                <span class="status-badge" [ngClass]="statusClass(r.status)">
+                  {{ statusLabel(r.status) }}
+                </span>
+              </td>
+            </tr>
+            <tr *ngIf="rides.length === 0">
+              <td colspan="6" class="empty">Aucune course</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Chauffeurs -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Chauffeurs</h2>
+          <span class="panel-count">{{ drivers.length }} total</span>
+        </div>
+        <div class="driver-list">
+          <div class="driver-item" *ngFor="let d of drivers">
+            <div class="driver-avatar">{{ d.name[0] }}</div>
+            <div class="driver-info">
+              <div class="driver-name">{{ d.name }}</div>
+              <div class="driver-user">@{{ d.username }}</div>
+            </div>
+            <span class="avail-badge" [class.available]="d.available"
+                  [class.busy]="!d.available">
+              {{ d.available ? 'Disponible' : 'En course' }}
+            </span>
+          </div>
+          <div class="empty" *ngIf="drivers.length === 0">
+            Aucun chauffeur
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>

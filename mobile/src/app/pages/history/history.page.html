@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar color="warning">
+    <ion-buttons slot="start">
+      <ion-button routerLink="/dashboard">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>📋 Historique</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Chargement...</p>
+  </div>
+
+  <!-- Vide -->
+  <ion-card *ngIf="!loading && rides.length === 0">
+    <ion-card-content class="ion-text-center">
+      <ion-icon name="car-outline" style="font-size:3rem; color:#ccc"></ion-icon>
+      <p>Aucune course dans l'historique</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Liste courses -->
+  <ion-card *ngFor="let ride of rides">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-badge [color]="getStatusColor(ride.status)">
+          {{ getStatusLabel(ride.status) }}
+        </ion-badge>
+        <span *ngIf="ride.spontaneous" style="margin-left:8px">
+          <ion-badge color="tertiary">Spontanée</ion-badge>
+        </span>
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p>
+        <ion-icon name="car-outline"></ion-icon>
+        <strong> Passager :</strong> {{ ride.passengerName }}
+      </p>
+      <p>
+        <ion-icon name="location-outline"></ion-icon>
+        <strong> Départ :</strong> {{ ride.pickupAddress }}
+      </p>
+      <p>
+        <ion-icon name="time-outline"></ion-icon>
+        <strong> Destination :</strong> {{ ride.dropoffAddress }}
+      </p>
+      <p *ngIf="ride.cancellationReason">
+        <ion-icon name="alert-circle-outline" color="danger"></ion-icon>
+        <strong> Raison annulation :</strong> {{ ride.cancellationReason }}
+      </p>
+      <p *ngIf="ride.rideDateTime">
+        <strong>📅 Date :</strong>
+        {{ ride.rideDateTime | date:'dd/MM/yyyy HH:mm' }}
+      </p>
+    </ion-card-content>
+  </ion-card>
+
+</ion-content>

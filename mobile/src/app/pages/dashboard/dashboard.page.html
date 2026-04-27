@@ -1,0 +1,113 @@
+<ion-header>
+  <ion-toolbar color="warning">
+    <ion-title>🚖 {{ driverName }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/history">
+        <ion-icon name="list-outline"></ion-icon>
+      </ion-button>
+      <ion-button routerLink="/spontaneous">
+        <ion-icon name="add-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- Statut WebSocket -->
+  <ion-chip [color]="wsStatus === 'CONNECTED' ? 'success' : wsStatus === 'CONNECTING' ? 'warning' : 'danger'">
+    <ion-icon [name]="wsStatus === 'CONNECTED' ? 'wifi-outline' : 'close-circle-outline'"></ion-icon>
+    <ion-label>{{ wsStatus }}</ion-label>
+    <ion-badge *ngIf="pendingRides.length > 0" color="danger">
+      {{ pendingRides.length }}
+    </ion-badge>
+  </ion-chip>
+
+  <!-- Carte GPS -->
+  <app-map
+    *ngIf="gpsState === 'active'"
+    [position]="currentPosition"
+    [pickupLat]="pendingRides[0]?.pickupLat ?? null"
+    [pickupLng]="pendingRides[0]?.pickupLng ?? null">
+  </app-map>
+
+  <!-- GPS idle -->
+  <ion-card *ngIf="gpsState === 'idle'">
+    <ion-card-content class="ion-text-center">
+      <ion-icon name="location-outline" style="font-size:3rem; color:#ccc"></ion-icon>
+      <p>Démarrez le GPS pour voir votre position</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- GPS loading -->
+  <ion-card *ngIf="gpsState === 'loading'">
+    <ion-card-content class="ion-text-center">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Demande de permission GPS...</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- GPS denied -->
+  <ion-card color="danger" *ngIf="gpsState === 'denied'">
+    <ion-card-content class="ion-text-center">
+      <ion-icon name="close-circle-outline" style="font-size:2rem"></ion-icon>
+      <p>Permission GPS refusée.</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Liste courses en attente -->
+  <div *ngIf="pendingRides.length > 0">
+    <h3 style="margin: 1rem 0 0.5rem">
+      🔔 Courses en attente ({{ pendingRides.length }})
+    </h3>
+    <ion-card color="success" *ngFor="let ride of pendingRides">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="car-outline"></ion-icon>
+          {{ ride.passengerName }}
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p><ion-icon name="location-outline"></ion-icon> <strong>Départ :</strong> {{ ride.pickupAddress }}</p>
+        <p><ion-icon name="time-outline"></ion-icon> <strong>Destination :</strong> {{ ride.dropoffAddress }}</p>
+        <ion-button expand="block" color="light" (click)="acceptRide(ride)">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          &nbsp;Accepter
+        </ion-button>
+        <ion-button expand="block" fill="outline" color="light" (click)="rejectRide(ride)">
+          Refuser
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Pas de course -->
+  <ion-card *ngIf="pendingRides.length === 0">
+    <ion-card-content class="ion-text-center">
+      <p>En attente d'une course...</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Bouton GPS -->
+  <ion-button
+    expand="block"
+    [color]="gpsState === 'active' ? 'danger' : 'success'"
+    (click)="toggleTracking()"
+    [disabled]="gpsState === 'loading'">
+    <ion-spinner *ngIf="gpsState === 'loading'" name="crescent"></ion-spinner>
+    <ion-icon *ngIf="gpsState !== 'loading'"
+      [name]="gpsState === 'active' ? 'stop-circle-outline' : 'location-outline'">
+    </ion-icon>
+    &nbsp;
+    <span *ngIf="gpsState === 'loading'">Chargement...</span>
+    <span *ngIf="gpsState === 'active'">Arrêter GPS</span>
+    <span *ngIf="gpsState === 'idle' || gpsState === 'denied'">Démarrer GPS</span>
+  </ion-button>
+
+  <!-- Logout -->
+  <ion-button expand="block" fill="outline" color="medium"
+    (click)="logout()" class="ion-margin-top">
+    Se déconnecter
+  </ion-button>
+
+</ion-content>

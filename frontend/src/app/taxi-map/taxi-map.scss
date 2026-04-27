@@ -1,0 +1,14 @@
+.tile-switch-btn {
+  padding: .4rem .9rem;
+  border-radius: 10px;
+  background: rgba(8,12,28,.82);
+  border: 1px solid rgba(255,255,255,.12);
+  color: rgba(255,255,255,.75);
+  font-size: .8rem; font-weight: 700;
+  cursor: pointer; transition: all .2s;
+}
+.tile-switch-btn:hover {
+  background: rgba(245,166,35,.15);
+  border-color: rgba(245,166,35,.35);
+  color: #f5a623;
+}

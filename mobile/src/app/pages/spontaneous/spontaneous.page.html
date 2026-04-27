@@ -1,0 +1,70 @@
+<ion-header>
+  <ion-toolbar color="warning">
+    <ion-buttons slot="start">
+      <ion-button routerLink="/dashboard">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>⭐ Course Spontanée</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- Passager -->
+  <ion-item>
+    <ion-label position="floating">Nom du passager</ion-label>
+    <ion-input [(ngModel)]="passengerName" placeholder="ex: Ahmed Ben Ali"></ion-input>
+  </ion-item>
+
+  <!-- Départ -->
+  <ion-item>
+    <ion-label position="floating">Adresse de départ</ion-label>
+    <ion-input [(ngModel)]="pickupAddress" placeholder="ex: Avenue Bourguiba"></ion-input>
+  </ion-item>
+
+  <!-- Bouton GPS pour remplir départ -->
+  <ion-button expand="block" fill="outline" color="medium"
+    (click)="fillCurrentPosition()" class="ion-margin-bottom">
+    <ion-icon name="location-outline"></ion-icon>
+    &nbsp; Utiliser ma position actuelle
+  </ion-button>
+
+  <!-- Destination -->
+  <ion-item>
+    <ion-label position="floating">Destination</ion-label>
+    <ion-input [(ngModel)]="dropoffAddress" placeholder="ex: Aéroport Tunis"></ion-input>
+  </ion-item>
+
+  <!-- Date et heure -->
+  <ion-item>
+    <ion-label>Date et heure</ion-label>
+    <ion-datetime-button datetime="datetime"></ion-datetime-button>
+  </ion-item>
+
+  <ion-modal [keepContentsMounted]="true">
+    <ng-template>
+      <ion-datetime
+        id="datetime"
+        [(ngModel)]="rideDateTime"
+        presentation="date-time"
+        [value]="rideDateTime">
+      </ion-datetime>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Messages -->
+  <p style="color:red; text-align:center" *ngIf="errorMsg">{{ errorMsg }}</p>
+  <p style="color:green; text-align:center" *ngIf="successMsg">{{ successMsg }}</p>
+
+  <!-- Sauvegarder -->
+  <ion-button expand="block" color="warning"
+    (click)="saveSpontaneousRide()"
+    [disabled]="loading"
+    class="ion-margin-top">
+    <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+    <ion-icon *ngIf="!loading" name="save-outline"></ion-icon>
+    &nbsp;{{ loading ? 'Sauvegarde...' : 'Sauvegarder' }}
+  </ion-button>
+
+</ion-content>

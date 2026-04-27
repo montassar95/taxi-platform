@@ -1,0 +1,140 @@
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <span>🚖</span>
+      <span class="sb-title">NCK Admin</span>
+    </div>
+    <nav class="sb-nav">
+      <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📊</span><span>Dashboard</span>
+      </a>
+      <a routerLink="/admin/rides" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🚖</span><span>Courses</span>
+      </a>
+      <a routerLink="/admin/map" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🗺️</span><span>Carte live</span>
+      </a>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar">{{ adminName[0] }}</div>
+        <div>
+          <div class="sb-name">{{ adminName }}</div>
+          <div class="sb-role">Administrateur</div>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()">Déconnexion</button>
+    </div>
+  </aside>
+
+  <!-- Map area -->
+  <div class="map-area">
+
+    <!-- Topbar flottant -->
+    <div class="map-topbar">
+      <div class="topbar-left">
+        <h1 class="map-title">🗺️ Carte en direct</h1>
+        <div class="live-badge">
+          <span class="live-dot"></span>
+          {{ drivers().length }} chauffeurs · Actualisation dans {{ countdown() }}s
+        </div>
+      </div>
+    <div class="topbar-stats">
+  <div class="ts-item available">
+    <span class="ts-dot"></span>
+    {{ availableCount() }} disponibles
+  </div>
+  <div class="ts-item busy">
+    <span class="ts-dot"></span>
+    {{ busyCount() }} en course
+  </div>
+  <button class="center-btn" (click)="centerMap()">
+    ⊕ Centrer
+  </button>
+
+  <!-- ← Ajoute ici -->
+  <button class="tile-btn" (click)="switchTile()">
+    <span *ngIf="currentTile() === 'osm'">🛰️ Satellite</span>
+    <span *ngIf="currentTile() === 'satellite'">🗺️ Carte</span>
+  </button>
+</div>
+    </div>
+
+    <!-- Carte Leaflet -->
+    <div id="admin-map"></div>
+
+    <!-- Panel détail chauffeur sélectionné -->
+    <div class="detail-panel" *ngIf="selected()">
+      <div class="dp-header">
+        <div class="dp-avatar"
+             [style.background]="selected()!.available ? 'rgba(74,222,128,.2)' : 'rgba(245,166,35,.2)'"
+             [style.color]="selected()!.available ? '#4ade80' : '#f5a623'">
+          {{ selected()!.name.split(' ').map(n => n[0]).join('').slice(0,2) }}
+        </div>
+        <div class="dp-info">
+          <div class="dp-name">{{ selected()!.name }}</div>
+          <div class="dp-plate">{{ selected()!.plate }}</div>
+        </div>
+        <button class="dp-close" (click)="selected.set(null)">✕</button>
+      </div>
+      <div class="dp-grid">
+        <div class="dp-item">
+          <span class="dp-label">Statut</span>
+          <span class="dp-val" [class.green]="selected()!.available" [class.orange]="!selected()!.available">
+            {{ selected()!.available ? '✅ Disponible' : '🚖 En course' }}
+          </span>
+        </div>
+        <div class="dp-item">
+          <span class="dp-label">Vitesse</span>
+          <span class="dp-val">{{ selected()!.speed }} km/h</span>
+        </div>
+        <div class="dp-item">
+          <span class="dp-label">Latitude</span>
+          <span class="dp-val">{{ selected()!.lat | number:'1.4-4' }}</span>
+        </div>
+        <div class="dp-item">
+          <span class="dp-label">Longitude</span>
+          <span class="dp-val">{{ selected()!.lng | number:'1.4-4' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Liste chauffeurs -->
+    <div class="drivers-panel">
+      <div class="dp-list-title">Chauffeurs ({{ drivers().length }})</div>
+      <div class="dp-list">
+        <div
+          class="dp-list-item"
+          [class.selected]="selected()?.id === d.id"
+          *ngFor="let d of drivers()"
+          (click)="selectDriver(d)">
+          <span class="dp-list-dot"
+                [class.available]="d.available"
+                [class.busy]="!d.available">
+          </span>
+          <span class="dp-list-name">{{ d.name }}</span>
+          <span class="dp-list-speed">{{ d.speed }} km/h</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Légende -->
+    <div class="legend">
+      <div class="leg-item">
+        <span class="leg-dot available"></span> Disponible
+      </div>
+      <div class="leg-item">
+        <span class="leg-dot busy"></span> En course
+      </div>
+    </div>
+
+    <!-- Zoom -->
+    <div class="zoom-ctrl">
+      <button (click)="zoomIn()">+</button>
+      <button (click)="zoomOut()">−</button>
+    </div>
+
+  </div>
+</div>

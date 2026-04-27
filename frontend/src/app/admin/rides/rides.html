@@ -1,0 +1,163 @@
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <span>🚖</span>
+      <span class="sb-title">NCK Admin</span>
+    </div>
+    <nav class="sb-nav">
+      <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">📊</span><span>Dashboard</span>
+      </a>
+      <a routerLink="/admin/rides" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🚖</span><span>Courses</span>
+      </a>
+      <a routerLink="/admin/map" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🗺️</span><span>Carte live</span>
+      </a>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar">{{ adminName[0] }}</div>
+        <div>
+          <div class="sb-name">{{ adminName }}</div>
+          <div class="sb-role">Administrateur</div>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()">Déconnexion</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Gestion des courses</h1>
+        <p class="page-sub">Créer, distribuer et suivre les courses</p>
+      </div>
+      <button class="btn-add" (click)="showForm = !showForm">
+        {{ showForm ? '✕ Fermer' : '+ Nouvelle course' }}
+      </button>
+    </div>
+
+    <!-- Message succès -->
+    <div class="success-msg" *ngIf="successMsg">{{ successMsg }}</div>
+
+    <!-- ── Formulaire création ── -->
+    <div class="form-panel" *ngIf="showForm">
+      <h2 class="form-title">📋 Nouvelle course</h2>
+
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Nom du passager *</label>
+          <input type="text" [(ngModel)]="form.passengerName"
+                 placeholder="ex: Ahmed Ben Ali" />
+        </div>
+
+        <div class="field">
+          <label>Distribution</label>
+          <select [(ngModel)]="form.targetDriver">
+            <option value="all">📢 Broadcast — tous les chauffeurs</option>
+            <option *ngFor="let d of drivers" [value]="d.id">
+              🚖 {{ d.name }} ({{ d.available ? 'Disponible' : 'En course' }})
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Adresse de départ *</label>
+          <input type="text" [(ngModel)]="form.pickupAddress"
+                 placeholder="ex: Avenue Habib Bourguiba, Tunis" />
+        </div>
+
+        <div class="field">
+          <label>Destination *</label>
+          <input type="text" [(ngModel)]="form.dropoffAddress"
+                 placeholder="ex: Aéroport Tunis Carthage" />
+        </div>
+
+        <div class="field">
+          <label>Latitude départ</label>
+          <input type="number" [(ngModel)]="form.pickupLat"
+                 placeholder="36.8189" step="0.0001" />
+        </div>
+
+        <div class="field">
+          <label>Longitude départ</label>
+          <input type="number" [(ngModel)]="form.pickupLng"
+                 placeholder="10.1658" step="0.0001" />
+        </div>
+
+      </div>
+
+      <div class="error-msg" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+      <div class="form-actions">
+        <button class="btn-cancel" (click)="showForm = false; resetForm()">
+          Annuler
+        </button>
+        <button class="btn-submit" (click)="createRide()" [disabled]="saving">
+          <span *ngIf="saving" class="spinner"></span>
+          <span *ngIf="!saving">🚀 Créer et distribuer</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Filtres ── -->
+    <div class="filters">
+      <button
+        class="filter-btn"
+        [class.active]="statusFilter === s"
+        *ngFor="let s of statuses"
+        (click)="statusFilter = s">
+        {{ s === 'ALL' ? 'Toutes' : statusLabel(s) }}
+        <span class="filter-count" *ngIf="s === 'ALL'">{{ rides.length }}</span>
+        <span class="filter-count" *ngIf="s !== 'ALL'">{{ countByStatus(s) }}</span>
+      </button>
+    </div>
+
+    <!-- ── Table courses ── -->
+    <div class="panel">
+      <div class="loading-box" *ngIf="loading">Chargement...</div>
+
+      <table class="table" *ngIf="!loading">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Passager</th>
+            <th>Départ</th>
+            <th>Destination</th>
+            <th>Chauffeur</th>
+            <th>Date</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of filteredRides">
+            <td class="id-cell">#{{ r.id }}</td>
+            <td class="name-cell">{{ r.passengerName }}</td>
+            <td class="addr">{{ r.pickupAddress }}</td>
+            <td class="addr">{{ r.dropoffAddress }}</td>
+            <td>{{ r.driver?.name ?? '—' }}</td>
+            <td class="date-cell">
+              {{ r.rideDateTime ? (r.rideDateTime | date:'dd/MM HH:mm') : '—' }}
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="statusClass(r.status)">
+                {{ statusLabel(r.status) }}
+              </span>
+            </td>
+          </tr>
+          <tr *ngIf="filteredRides.length === 0">
+            <td colspan="7" class="empty">Aucune course trouvée</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>

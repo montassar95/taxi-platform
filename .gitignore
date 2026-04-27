@@ -1,0 +1,18 @@
+# Java
+target/
+*.log
+
+# Node
+node_modules/
+dist/
+
+# Angular / Ionic
+.angular/
+.ionic/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
